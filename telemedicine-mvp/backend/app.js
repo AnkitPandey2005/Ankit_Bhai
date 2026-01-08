@@ -68,6 +68,7 @@ app.use('/api/users', require('./routes/user.routes'));
 app.use('/api/appointments', require('./routes/appointment.routes'));
 app.use('/api/reports', require('./routes/report.routes'));
 app.use('/api/messages', require('./routes/message.routes'));
+app.use('/api/chat', require('./routes/chat.routes'));
 app.use('/consultation', require('./routes/consultation.routes'));
 app.use('/patient/prescriptions', require('./routes/prescription.routes'));
 app.use('/patient/health', require('./routes/health.routes'));
