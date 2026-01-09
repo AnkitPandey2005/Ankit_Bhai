@@ -3,45 +3,46 @@
         <button class="btn text-white d-md-none" id="sidebarToggle"><i class="fas fa-bars"></i></button>
 
         <div class="ms-auto d-flex align-items-center gap-3">
-            <div class="dropdown">
-                <button class="btn text-white position-relative" type="button" id="notifDropdown"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="fas fa-bell"></i>
-                    <span id="notifBadge"
-                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
-                        0
-                    </span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end glass-card border-0 shadow" aria-labelledby="notifDropdown"
-                    style="width: 320px; max-height: 400px; overflow-y: auto;">
-                    <li>
-                        <h6 class="dropdown-header fw-bold text-primary">Notifications</h6>
-                    </li>
-                    <div id="notifList">
-                        <!-- Items will be loaded here -->
+            <%- include('language-switcher.ejs') %>
+                <div class="dropdown">
+                    <button class="btn text-white position-relative" type="button" id="notifDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bell"></i>
+                        <span id="notifBadge"
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                            0
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end glass-card border-0 shadow"
+                        aria-labelledby="notifDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
                         <li>
-                            <p class="dropdown-item text-muted small mb-0">Loading...</p>
+                            <h6 class="dropdown-header fw-bold text-primary">Notifications</h6>
                         </li>
-                    </div>
-                </ul>
-            </div>
+                        <div id="notifList">
+                            <!-- Items will be loaded here -->
+                            <li>
+                                <p class="dropdown-item text-muted small mb-0">Loading...</p>
+                            </li>
+                        </div>
+                    </ul>
+                </div>
 
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    fetch('/api/users/notifications')
-                        .then(res => res.json())
-                        .then(data => {
-                            const badge = document.getElementById('notifBadge');
-                            const list = document.getElementById('notifList');
-                            list.innerHTML = ''; // Clear loading
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+                        fetch('/api/users/notifications')
+                            .then(res => res.json())
+                            .then(data => {
+                                const badge = document.getElementById('notifBadge');
+                                const list = document.getElementById('notifList');
+                                list.innerHTML = ''; // Clear loading
 
-                            if (data.success && data.count > 0) {
-                                badge.classList.remove('d-none');
-                                badge.innerText = data.count;
+                                if (data.success && data.count > 0) {
+                                    badge.classList.remove('d-none');
+                                    badge.innerText = data.count;
 
-                                data.notifications.forEach(n => {
-                                    const li = document.createElement('li');
-                                    li.innerHTML = `
+                                    data.notifications.forEach(n => {
+                                        const li = document.createElement('li');
+                                        li.innerHTML = `
                             <a href="${n.link}" class="dropdown-item d-flex align-items-center gap-2 py-2 border-bottom border-light">
                                 <img src="${n.senderImg || '/images/default.png'}" class="rounded-circle btn-shadow" width="35" height="35" style="object-fit: cover;">
                                 <div class="w-100">
@@ -53,31 +54,33 @@
                                 </div>
                             </a>
                         `;
-                                    list.appendChild(li);
-                                });
-                            } else {
-                                list.innerHTML = '<li><p class="dropdown-item text-muted small mb-0 text-center py-3">No new notifications</p></li>';
-                            }
-                        })
-                        .catch(err => {
-                            console.error(err);
-                            document.getElementById('notifList').innerHTML = '<li><p class="dropdown-item text-danger small mb-0">Error loading</p></li>';
-                        });
-                });
-            </script>
-            <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="modal"
-                data-bs-target="#profileModal">
-                <img src="<%= user.profileImage || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' %>"
-                    class="rounded-circle border border-2 border-white shadow-sm" width="40" height="40" alt="Profile">
-                <div class="d-none d-md-block text-start">
-                    <span class="small fw-bold d-block text-dark lh-1">
-                        <%= user.name %>
-                    </span>
-                    <span class="xsmall text-muted" style="font-size: 0.75rem;">
-                        <%= user.role==='doctor' ? 'Doctor' : 'Patient' %>
-                    </span>
+                                        list.appendChild(li);
+                                    });
+                                } else {
+                                    list.innerHTML = '<li><p class="dropdown-item text-muted small mb-0 text-center py-3">No new notifications</p></li>';
+                                }
+                            })
+                            .catch(err => {
+                                console.error(err);
+                                document.getElementById('notifList').innerHTML = '<li><p class="dropdown-item text-danger small mb-0">Error loading</p></li>';
+                            });
+                    });
+                </script>
+                <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="modal"
+                    data-bs-target="#profileModal">
+                    <img src="<%= user.profileImage || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' %>"
+                        class="rounded-circle border border-2 border-white shadow-sm" width="40" height="40"
+                        alt="Profile">
+                    <div class="d-none d-md-block text-start">
+                        <span class="small fw-bold d-block text-dark lh-1">
+                            <%= user.name %>
+                        </span>
+                        <span class="xsmall text-muted" style="font-size: 0.75rem;">
+                            <%= user.role==='admin' ? 'Administrator' : (user.role==='doctor' ? 'Doctor' : 'Patient' )
+                                %>
+                        </span>
+                    </div>
                 </div>
-            </div>
         </div>
     </div>
 </nav>

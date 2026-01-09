@@ -1,0 +1,19 @@
+<nav class="navbar glass-nav mb-4 rounded-3 mt-3 mx-3"
+    style="position: absolute; top: 0; left: 0; right: 0; z-index: 1000;">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+        <!-- Logo -->
+        <a class="navbar-brand text-white fw-bold d-flex align-items-center" href="/">
+            <img src="/images/logo.png" alt="Logo" width="30" height="30" class="d-inline-block align-text-top me-2">
+            MediConnect
+        </a>
+
+        <!-- Language Switcher -->
+        <div>
+            <%- include('language-switcher.ejs') %>
+        </div>
+    </div>
+</nav>
+<!-- Spacer to prevents content from hiding behind absolute header if needed, 
+     but for auth pages (centered content) absolute might be better. 
+     Let's adding a spacer just in case for Main layout usage. -->
+<div style="height: 80px;"></div>

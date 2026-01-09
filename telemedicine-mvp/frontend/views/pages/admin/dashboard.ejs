@@ -1,0 +1,102 @@
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="p-3 bg-white shadow-sm d-flex justify-content-around align-items-center rounded glass-card">
+            <div>
+                <h3 class="fs-2">
+                    <%= stats.totalDoctors %>
+                </h3>
+                <p class="fs-5 text-muted">Total Doctors</p>
+            </div>
+            <i class="fas fa-user-md fs-1 primary-text border rounded-full secondary-bg p-3"></i>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div
+            class="p-3 bg-white shadow-sm d-flex justify-content-around align-items-center rounded glass-card border-warning border-start border-4">
+            <div>
+                <h3 class="fs-2 text-warning">
+                    <%= stats.pending %>
+                </h3>
+                <p class="fs-5 text-muted">Pending</p>
+            </div>
+            <i class="fas fa-clock fs-1 text-warning border rounded-full bg-warning bg-opacity-10 p-3"></i>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div
+            class="p-3 bg-white shadow-sm d-flex justify-content-around align-items-center rounded glass-card border-success border-start border-4">
+            <div>
+                <h3 class="fs-2 text-success">
+                    <%= stats.verified %>
+                </h3>
+                <p class="fs-5 text-muted">Verified</p>
+            </div>
+            <i class="fas fa-check-circle fs-1 text-success border rounded-full bg-success bg-opacity-10 p-3"></i>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div
+            class="p-3 bg-white shadow-sm d-flex justify-content-around align-items-center rounded glass-card border-danger border-start border-4">
+            <div>
+                <h3 class="fs-2 text-danger">
+                    <%= stats.rejected %>
+                </h3>
+                <p class="fs-5 text-muted">Rejected</p>
+            </div>
+            <i class="fas fa-ban fs-1 text-danger border rounded-full bg-danger bg-opacity-10 p-3"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row my-5">
+    <h3 class="fs-4 mb-3">Recent Activity</h3>
+    <div class="col">
+        <div class="glass-card table-responsive rounded shadow-sm">
+            <table class="table table-hover bg-transparent mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" width="50">#</th>
+                        <th scope="col">Doctor Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (recentActivity.length===0) { %>
+                        <tr>
+                            <td colspan="5" class="text-center py-4">No recent activity</td>
+                        </tr>
+                        <% } else { %>
+                            <% recentActivity.forEach((doc, index)=> { %>
+                                <tr>
+                                    <th scope="row">
+                                        <%= index + 1 %>
+                                    </th>
+                                    <td>
+                                        <%= doc.user ? doc.user.name : 'Unknown' %>
+                                    </td>
+                                    <td>
+                                        <%= doc.user ? doc.user.email : 'Unknown' %>
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="badge rounded-pill bg-<%= doc.verificationStatus === 'Verified' ? 'success' : (doc.verificationStatus === 'Pending' ? 'warning' : 'danger') %>">
+                                            <%= doc.verificationStatus %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="/admin/doctors/<%= doc._id %>"
+                                            class="btn btn-sm btn-outline-primary rounded-pill">View</a>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,6 +1,8 @@
 const Appointment = require('../models/Appointment.model');
 const MedicalReport = require('../models/MedicalReport.model');
 const User = require('../models/User.model');
+const DoctorProfile = require('../models/DoctorProfile.model'); // Added
+const Meeting = require('../models/Meeting.model'); // Added
 
 module.exports = {
     getDashboard: async (req, res) => {
@@ -22,6 +24,12 @@ module.exports = {
                 .sort({ date: -1 })
                 .limit(5);
 
+            // Fetch upcoming Admin Meetings
+            const adminMeetings = await Meeting.find({
+                participant: req.user._id,
+                startTime: { $gte: new Date() }
+            }).sort({ startTime: 1 });
+
             res.render('pages/doctor-dashboard', {
                 layout: 'layouts/dashboard',
                 user: req.user,
@@ -30,7 +38,8 @@ module.exports = {
                     appointmentsToday,
                     pendingRequests
                 },
-                appointments: recentAppointments
+                appointments: recentAppointments,
+                adminMeetings // Passed to view
             });
         } catch (err) {
             console.error(err);
@@ -51,20 +60,12 @@ module.exports = {
             });
         } catch (err) {
             console.error(err);
-            res.redirect('/doctor/dashboard');
+            res.status(500).send('Error in getAppointments: ' + err.message);
         }
     },
 
     getPatients: async (req, res) => {
         try {
-            // Find patients who have had appointments with this doctor
-            const patients = await Appointment.find({ doctor: req.user._id })
-                .distinct('patient')
-                .populate('patient', 'name email image');
-
-            // Note: distinct returns IDs, need to populate manually or use aggregation if distinct doesn't support populate directly in this version of mongoose. 
-            // Better approach for MVP: Find appointments and extract unique patients
-
             const uniquePatientIds = await Appointment.find({ doctor: req.user._id }).distinct('patient');
             const patientList = await User.find({ _id: { $in: uniquePatientIds } });
 
@@ -75,7 +76,7 @@ module.exports = {
             });
         } catch (err) {
             console.error(err);
-            res.redirect('/doctor/dashboard');
+            res.status(500).send('Error in getPatients: ' + err.message);
         }
     },
 
@@ -89,15 +90,31 @@ module.exports = {
     // For Patients to find doctors
     getAllDoctors: async (req, res) => {
         try {
-            const doctors = await User.find({ role: 'doctor' }).select('name email role');
-            // In a real app we would have a DoctorProfile model for specialty, rating etc.
-            // For MVP we can mock specialty or add it to User model. 
-            // Assuming User model holds basic info. 
+            // Critical Secure Logic: Filter by Verified Status in DoctorProfile
+            // First find Verified Profiles
+            const verifiedProfiles = await DoctorProfile.find({ verificationStatus: 'Verified' }).select('user specialty');
+            const verifiedUserIds = verifiedProfiles.map(p => p.user);
+
+            // Then fetch Users matching those IDs
+            const doctors = await User.find({
+                _id: { $in: verifiedUserIds },
+                role: 'doctor'
+            }).select('name email role profileImage'); // Add profileImage
+
+            // Map back specialty if needed
+            const doctorData = doctors.map(doc => {
+                const profile = verifiedProfiles.find(p => p.user.toString() === doc._id.toString());
+                return {
+                    ...doc.toObject(),
+                    specialty: profile ? profile.specialty : 'General',
+                    rating: 5.0 // Mock or fetch real
+                };
+            });
 
             res.render('pages/doctors', {
                 layout: 'layouts/dashboard',
                 user: req.user,
-                doctors: doctors.map(d => ({ ...d.toObject(), specialty: 'General', rating: 5.0 })) // Mock extra fields
+                doctors: doctorData
             });
         } catch (err) {
             console.error(err);

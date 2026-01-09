@@ -27,6 +27,16 @@ exports.registerUser = async (req, res) => {
             role: role || 'patient'
         });
 
+        // Create Doctor Profile if role is doctor
+        if (role === 'doctor') {
+            const DoctorProfile = require('../models/DoctorProfile.model');
+            await DoctorProfile.create({
+                user: user._id,
+                specialty: 'General', // Default, to be updated by doctor
+                verificationStatus: 'Pending'
+            });
+        }
+
         req.login(user, (err) => {
             if (err) {
                 console.error(err);

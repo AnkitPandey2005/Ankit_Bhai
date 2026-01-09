@@ -30,9 +30,11 @@
         <div id="sidebar-wrapper">
             <% if (user.role==='doctor' ) { %>
                 <%- include('../partials/sidebar.doctor.ejs') %>
-                    <% } else { %>
-                        <%- include('../partials/sidebar.patient.ejs') %>
-                            <% } %>
+                    <% } else if (user.role==='admin' ) { %>
+                        <%- include('../partials/sidebar.admin.ejs') %>
+                            <% } else { %>
+                                <%- include('../partials/sidebar.patient.ejs') %>
+                                    <% } %>
         </div>
 
         <!-- Page Content -->

@@ -14,7 +14,9 @@ router.get(
     passport.authenticate('google', { failureRedirect: '/login' }),
     (req, res) => {
         // Successful authentication
-        if (req.user.role === 'doctor') {
+        if (req.user.role === 'admin') {
+            res.redirect('/admin/dashboard');
+        } else if (req.user.role === 'doctor') {
             res.redirect('/doctor/dashboard');
         } else {
             res.redirect('/patient/dashboard'); // Default
@@ -44,14 +46,13 @@ router.get('/signup', (req, res) => {
 // @route   POST /login
 router.post('/login', (req, res, next) => {
     passport.authenticate('local', {
-        successRedirect: '/patient/dashboard', // Needs logic to check role, using middleware or different approach? 
-        // Actually best to have a middleware that checks role after login or use a custom callback
         failureRedirect: '/login', // TODO: Add flash messages
     }, (err, user, info) => {
         if (err) return next(err);
         if (!user) return res.redirect('/login');
         req.logIn(user, (err) => {
             if (err) return next(err);
+            if (user.role === 'admin') return res.redirect('/admin/dashboard');
             if (user.role === 'doctor') return res.redirect('/doctor/dashboard');
             return res.redirect('/patient/dashboard');
         });

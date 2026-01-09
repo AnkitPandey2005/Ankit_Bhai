@@ -37,6 +37,22 @@ const doctorProfileSchema = new mongoose.Schema({
     availability: {
         days: [String], // ["Mon", "Tue"]
         hours: String // "10:00 AM - 5:00 PM"
+    },
+    verificationStatus: {
+        type: String,
+        enum: ['Pending', 'Verified', 'Rejected', 'Suspended'],
+        default: 'Pending'
+    },
+    verificationNotes: String,
+    documents: [{
+        type: { type: String, enum: ['License', 'Degree', 'ID'] },
+        url: String,
+        status: { type: String, enum: ['Pending', 'Valid', 'Invalid'], default: 'Pending' },
+        uploadedAt: { type: Date, default: Date.now }
+    }],
+    verifiedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
     }
 });
 
